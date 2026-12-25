@@ -373,7 +373,9 @@ class QueryBuilder:
         This instance with the "has processing level" filter applied.
 
         """
-        clause = f'pds:Primary_Result_Summary.pds:processing_level eq "{processing_level.title()}"'
+        # PDS4 labels spell this value with a space, e.g. "Partially Processed"
+        level = processing_level.replace("-", " ").title()
+        clause = f'pds:Primary_Result_Summary.pds:processing_level eq "{level}"'
         self._add_clause(clause)
         return self
 

@@ -290,10 +290,25 @@ class ProductsTestCase(unittest.TestCase):
             n = 0
             for p in self.products.has_processing_level(processing_level):
                 n += 1
-                assert processing_level.title() in p.properties["pds:Primary_Result_Summary.pds:processing_level"]
+                expected_level = processing_level.replace("-", " ").title()
+                assert expected_level in p.properties["pds:Primary_Result_Summary.pds:processing_level"]
                 if n > self.MAX_ITERATIONS:
                     self.products.reset()
                     break
+
+    def test_has_processing_level_matches_pds4_values(self):
+        pds4_values = {
+            "telemetry": "Telemetry",
+            "raw": "Raw",
+            "partially-processed": "Partially Processed",
+            "calibrated": "Calibrated",
+            "derived": "Derived",
+        }
+        assert set(pds4_values) == set(get_args(pep.query_builder.PROCESSING_LEVELS))
+
+        for processing_level, pds4_value in pds4_values.items():
+            products = pep.Products(self.client).has_processing_level(processing_level)
+            assert str(products) == f'(pds:Primary_Result_Summary.pds:processing_level eq "{pds4_value}")'
 
     def test_with_doi(self):
         doi = "10.17189/1522910"
